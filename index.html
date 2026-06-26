@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>求人票 テンプレート ビルダー</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-950 text-gray-100 min-h-screen p-4">
+<div class="max-w-5xl mx-auto">
+  <h1 class="text-2xl font-bold mb-1 text-orange-400">求人票 テンプレート ビルダー</h1>
+  <p class="text-gray-400 text-sm mb-5">構造化入力 → リアルタイムプレビュー → Markdown/テキスト出力</p>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+    <!-- Left: Form -->
+    <div class="space-y-4">
+      <!-- Basic info -->
+      <div class="bg-gray-900 rounded-xl p-4 space-y-3">
+        <h2 class="font-semibold text-orange-400 text-sm">基本情報</h2>
+        <label class="flex flex-col gap-1 text-sm text-gray-400">職種名 <input id="jobTitle" type="text" placeholder="フロントエンドエンジニア" class="input-base"></label>
+        <label class="flex flex-col gap-1 text-sm text-gray-400">会社名 <input id="company" type="text" placeholder="株式会社サンプル" class="input-base"></label>
+        <label class="flex flex-col gap-1 text-sm text-gray-400">雇用形態
+          <select id="empType" class="input-base">
+            <option>正社員</option><option>契約社員</option><option>業務委託</option>
+            <option>パート・アルバイト</option><option>インターン</option><option>フリーランス</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1 text-sm text-gray-400">勤務地 <input id="location" type="text" placeholder="東京都渋谷区（リモート可）" class="input-base"></label>
+        <label class="flex flex-col gap-1 text-sm text-gray-400">給与・報酬 <input id="salary" type="text" placeholder="500万〜800万円（経験・スキルに応じて）" class="input-base"></label>
+      </div>
+
+      <!-- Required skills -->
+      <div class="bg-gray-900 rounded-xl p-4">
+        <h2 class="font-semibold text-orange-400 text-sm mb-2">必須スキル・要件</h2>
+        <div id="reqSkills" class="space-y-1 mb-2"></div>
+        <div class="flex gap-2">
+          <input id="reqInput" type="text" placeholder="スキルを追加..." class="flex-1 input-base">
+          <button id="reqAdd" class="bg-gray-700 hover:bg-orange-700 px-3 py-2 rounded-lg text-sm transition-colors">+</button>
+        </div>
+      </div>
+
+      <!-- Welcome skills -->
+      <div class="bg-gray-900 rounded-xl p-4">
+        <h2 class="font-semibold text-orange-400 text-sm mb-2">歓迎スキル・要件</h2>
+        <div id="welSkills" class="space-y-1 mb-2"></div>
+        <div class="flex gap-2">
+          <input id="welInput" type="text" placeholder="スキルを追加..." class="flex-1 input-base">
+          <button id="welAdd" class="bg-gray-700 hover:bg-orange-700 px-3 py-2 rounded-lg text-sm transition-colors">+</button>
+        </div>
+      </div>
+
+      <!-- Benefits -->
+      <div class="bg-gray-900 rounded-xl p-4">
+        <h2 class="font-semibold text-orange-400 text-sm mb-2">待遇・福利厚生</h2>
+        <div id="benefits" class="space-y-1 mb-2"></div>
+        <div class="flex gap-2">
+          <input id="benInput" type="text" placeholder="福利厚生を追加..." class="flex-1 input-base">
+          <button id="benAdd" class="bg-gray-700 hover:bg-orange-700 px-3 py-2 rounded-lg text-sm transition-colors">+</button>
+        </div>
+      </div>
+
+      <!-- Application -->
+      <div class="bg-gray-900 rounded-xl p-4 space-y-3">
+        <h2 class="font-semibold text-orange-400 text-sm">応募方法・備考</h2>
+        <label class="flex flex-col gap-1 text-sm text-gray-400">応募方法 <input id="applyMethod" type="text" placeholder="採用ページよりご応募ください" class="input-base"></label>
+        <label class="flex flex-col gap-1 text-sm text-gray-400">備考・アピールポイント <textarea id="notes" rows="3" class="input-base resize-none" placeholder="弊社の特徴・魅力など..."></textarea></label>
+      </div>
+
+      <div class="flex gap-2">
+        <button id="saveJobBtn" class="flex-1 bg-orange-700 hover:bg-orange-600 py-2 rounded-lg text-sm font-medium transition-colors">保存</button>
+        <button id="clearJobBtn" class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded-lg text-sm transition-colors">クリア</button>
+      </div>
+    </div>
+
+    <!-- Right: Preview + History -->
+    <div class="space-y-4">
+      <div class="bg-gray-900 rounded-xl p-4">
+        <div class="flex items-center justify-between mb-2 flex-wrap gap-2">
+          <h2 class="font-semibold text-gray-300">プレビュー</h2>
+          <div class="flex gap-2">
+            <button id="copyMdJobBtn" class="text-xs bg-orange-700 hover:bg-orange-600 px-3 py-1.5 rounded transition-colors">Markdownコピー</button>
+            <button id="copyTxtJobBtn" class="text-xs bg-gray-700 hover:bg-gray-600 px-3 py-1.5 rounded transition-colors">テキストコピー</button>
+          </div>
+        </div>
+        <div id="previewBox" class="bg-gray-800 rounded-lg px-4 py-3 text-sm max-h-80 overflow-auto space-y-2"></div>
+        <p id="jobCopyMsg" class="text-green-400 text-xs mt-1 hidden">コピーしました！</p>
+      </div>
+
+      <div class="bg-gray-900 rounded-xl p-4">
+        <h2 class="font-semibold text-gray-300 mb-2">保存済み求人票</h2>
+        <div id="jobHistory" class="space-y-2 max-h-64 overflow-auto"></div>
+        <p id="jobHistoryEmpty" class="text-gray-500 text-sm text-center py-4">まだ保存されていません</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.input-base { background:#1f2937; border:1px solid #374151; border-radius:0.5rem; padding:0.5rem 0.75rem; color:#fff; outline:none; width:100%; font-size:0.875rem; }
+.input-base:focus { border-color:#f97316; }
+</style>
+
+<script>
+const STORAGE_KEY = 'job-posting-v1';
+const state = { req:[], wel:[], ben:[] };
+
+// Skill list helpers
+function renderList(type) {
+  const el = document.getElementById(type==='req'?'reqSkills':type==='wel'?'welSkills':'benefits');
+  el.innerHTML='';
+  state[type].forEach((item,i)=>{
+    const row=document.createElement('div');
+    row.className='flex items-center gap-2 bg-gray-800 rounded px-3 py-1.5 text-sm';
+    row.innerHTML=`<span class="flex-1 text-gray-200">${escHtml(item)}</span>
+      <button data-type="${type}" data-i="${i}" class="del-skill text-gray-500 hover:text-red-400 text-xs transition-colors" aria-label="削除">✕</button>`;
+    el.appendChild(row);
+  });
+  el.querySelectorAll('.del-skill').forEach(btn=>btn.addEventListener('click',()=>{
+    state[btn.dataset.type].splice(+btn.dataset.i,1);
+    renderList(btn.dataset.type); updatePreview();
+  }));
+}
+
+function addSkill(type, val) {
+  val=val.trim(); if(!val)return;
+  state[type].push(val); renderList(type); updatePreview();
+}
+
+document.getElementById('reqAdd').addEventListener('click',()=>{ addSkill('req',document.getElementById('reqInput').value); document.getElementById('reqInput').value=''; });
+document.getElementById('welAdd').addEventListener('click',()=>{ addSkill('wel',document.getElementById('welInput').value); document.getElementById('welInput').value=''; });
+document.getElementById('benAdd').addEventListener('click',()=>{ addSkill('ben',document.getElementById('benInput').value); document.getElementById('benInput').value=''; });
+['reqInput','welInput','benInput'].forEach(id=>{
+  const type=id==='reqInput'?'req':id==='welInput'?'wel':'ben';
+  document.getElementById(id).addEventListener('keydown',e=>{
+    if(e.key==='Enter'){ addSkill(type,e.target.value); e.target.value=''; }
+  });
+});
+
+['jobTitle','company','empType','location','salary','applyMethod','notes'].forEach(id=>
+  document.getElementById(id).addEventListener('input',updatePreview));
+
+function getFields() {
+  return {
+    jobTitle: document.getElementById('jobTitle').value.trim(),
+    company: document.getElementById('company').value.trim(),
+    empType: document.getElementById('empType').value,
+    location: document.getElementById('location').value.trim(),
+    salary: document.getElementById('salary').value.trim(),
+    applyMethod: document.getElementById('applyMethod').value.trim(),
+    notes: document.getElementById('notes').value.trim(),
+  };
+}
+
+function buildMarkdown(f=getFields()) {
+  let md = `# ${f.jobTitle||'（職種名未入力）'}\n\n`;
+  if(f.company) md += `**会社名:** ${f.company}  \n`;
+  md += `**雇用形態:** ${f.empType}  \n`;
+  if(f.location) md += `**勤務地:** ${f.location}  \n`;
+  if(f.salary) md += `**給与・報酬:** ${f.salary}  \n`;
+  md += '\n---\n\n';
+  if(state.req.length>0){ md+=`## 必須スキル・要件\n`; state.req.forEach(s=>md+=`- ${s}\n`); md+='\n'; }
+  if(state.wel.length>0){ md+=`## 歓迎スキル・要件\n`; state.wel.forEach(s=>md+=`- ${s}\n`); md+='\n'; }
+  if(state.ben.length>0){ md+=`## 待遇・福利厚生\n`; state.ben.forEach(s=>md+=`- ${s}\n`); md+='\n'; }
+  if(f.applyMethod){ md+=`## 応募方法\n${f.applyMethod}\n\n`; }
+  if(f.notes){ md+=`## 備考\n${f.notes}\n`; }
+  return md.trim();
+}
+
+function buildPlain(f=getFields()) {
+  let t = `【求人票】${f.jobTitle||'（職種名未入力）'}\n${'─'.repeat(40)}\n`;
+  if(f.company) t+=`会社名: ${f.company}\n`;
+  t+=`雇用形態: ${f.empType}\n`;
+  if(f.location) t+=`勤務地: ${f.location}\n`;
+  if(f.salary) t+=`給与・報酬: ${f.salary}\n`;
+  if(state.req.length>0){ t+=`\n【必須スキル・要件】\n`; state.req.forEach(s=>t+=`  • ${s}\n`); }
+  if(state.wel.length>0){ t+=`\n【歓迎スキル・要件】\n`; state.wel.forEach(s=>t+=`  • ${s}\n`); }
+  if(state.ben.length>0){ t+=`\n【待遇・福利厚生】\n`; state.ben.forEach(s=>t+=`  • ${s}\n`); }
+  if(f.applyMethod) t+=`\n【応募方法】\n${f.applyMethod}\n`;
+  if(f.notes) t+=`\n【備考】\n${f.notes}\n`;
+  return t.trim();
+}
+
+function updatePreview() {
+  const f = getFields();
+  const box = document.getElementById('previewBox');
+  let html = `<div class="text-xl font-bold text-orange-400 mb-1">${escHtml(f.jobTitle||'（職種名未入力）')}</div>`;
+  if(f.company) html+=`<div class="text-sm text-gray-300">会社名: ${escHtml(f.company)}</div>`;
+  html+=`<div class="text-sm text-gray-400">雇用形態: ${escHtml(f.empType)}</div>`;
+  if(f.location) html+=`<div class="text-sm text-gray-400">勤務地: ${escHtml(f.location)}</div>`;
+  if(f.salary) html+=`<div class="text-sm text-gray-400">給与: ${escHtml(f.salary)}</div>`;
+  html+='<hr class="border-gray-700 my-2">';
+  if(state.req.length>0){ html+=`<div class="font-semibold text-sm text-white mb-1">必須スキル・要件</div><ul class="list-disc list-inside text-sm text-gray-300 space-y-0.5">`; state.req.forEach(s=>html+=`<li>${escHtml(s)}</li>`); html+='</ul>'; }
+  if(state.wel.length>0){ html+=`<div class="font-semibold text-sm text-white mt-2 mb-1">歓迎スキル・要件</div><ul class="list-disc list-inside text-sm text-gray-300 space-y-0.5">`; state.wel.forEach(s=>html+=`<li>${escHtml(s)}</li>`); html+='</ul>'; }
+  if(state.ben.length>0){ html+=`<div class="font-semibold text-sm text-white mt-2 mb-1">待遇・福利厚生</div><ul class="list-disc list-inside text-sm text-gray-300 space-y-0.5">`; state.ben.forEach(s=>html+=`<li>${escHtml(s)}</li>`); html+='</ul>'; }
+  if(f.applyMethod){ html+=`<div class="mt-2"><span class="font-semibold text-sm text-white">応募方法: </span><span class="text-sm text-gray-300">${escHtml(f.applyMethod)}</span></div>`; }
+  if(f.notes){ html+=`<div class="mt-2"><div class="font-semibold text-sm text-white mb-0.5">備考</div><div class="text-sm text-gray-400">${escHtml(f.notes).replace(/\n/g,'<br>')}</div></div>`; }
+  box.innerHTML=html;
+}
+
+document.getElementById('copyMdJobBtn').addEventListener('click',()=>{
+  navigator.clipboard.writeText(buildMarkdown()).then(()=>{ const m=document.getElementById('jobCopyMsg'); m.classList.remove('hidden'); setTimeout(()=>m.classList.add('hidden'),2000); });
+});
+document.getElementById('copyTxtJobBtn').addEventListener('click',()=>{ navigator.clipboard.writeText(buildPlain()); });
+
+// History
+function loadJobHistory(){ try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');}catch(e){return [];} }
+function saveJobHistory(h){ localStorage.setItem(STORAGE_KEY,JSON.stringify(h)); }
+
+function renderJobHistory() {
+  const h=loadJobHistory();
+  const el=document.getElementById('jobHistory');
+  const empty=document.getElementById('jobHistoryEmpty');
+  el.innerHTML='';
+  if(h.length===0){empty.classList.remove('hidden');return;}
+  empty.classList.add('hidden');
+  h.slice().reverse().forEach((entry,ri)=>{
+    const i=h.length-1-ri;
+    const row=document.createElement('div');
+    row.className='bg-gray-800 rounded-lg px-3 py-2 flex items-center gap-2';
+    row.innerHTML=`<div class="flex-1 min-w-0">
+      <div class="text-sm font-medium text-orange-300 truncate">${escHtml(entry.f.jobTitle||'（無題）')}</div>
+      <div class="text-xs text-gray-500 truncate">${escHtml(entry.f.company||'')} ${escHtml(entry.f.empType)}</div>
+    </div>
+    <button data-i="${i}" class="load-job text-xs bg-gray-700 hover:bg-orange-700 px-2 py-1 rounded transition-colors">読込</button>
+    <button data-i="${i}" class="del-job text-xs text-gray-600 hover:text-red-400 transition-colors">✕</button>`;
+    el.appendChild(row);
+  });
+  el.querySelectorAll('.load-job').forEach(btn=>btn.addEventListener('click',()=>{
+    const entry=h[+btn.dataset.i];
+    document.getElementById('jobTitle').value=entry.f.jobTitle||'';
+    document.getElementById('company').value=entry.f.company||'';
+    document.getElementById('empType').value=entry.f.empType;
+    document.getElementById('location').value=entry.f.location||'';
+    document.getElementById('salary').value=entry.f.salary||'';
+    document.getElementById('applyMethod').value=entry.f.applyMethod||'';
+    document.getElementById('notes').value=entry.f.notes||'';
+    state.req=[...(entry.req||[])]; state.wel=[...(entry.wel||[])]; state.ben=[...(entry.ben||[])];
+    renderList('req'); renderList('wel'); renderList('ben'); updatePreview();
+  }));
+  el.querySelectorAll('.del-job').forEach(btn=>btn.addEventListener('click',()=>{
+    const h2=loadJobHistory(); h2.splice(+btn.dataset.i,1); saveJobHistory(h2); renderJobHistory();
+  }));
+}
+
+document.getElementById('saveJobBtn').addEventListener('click',()=>{
+  const h=loadJobHistory();
+  h.push({f:getFields(),req:[...state.req],wel:[...state.wel],ben:[...state.ben],savedAt:new Date().toISOString()});
+  saveJobHistory(h); renderJobHistory();
+});
+document.getElementById('clearJobBtn').addEventListener('click',()=>{
+  ['jobTitle','company','location','salary','applyMethod','notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('empType').value='正社員';
+  state.req=[]; state.wel=[]; state.ben=[];
+  renderList('req'); renderList('wel'); renderList('ben'); updatePreview();
+});
+
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// Init sample
+document.getElementById('jobTitle').value='フロントエンドエンジニア';
+document.getElementById('company').value='株式会社テックサンプル';
+document.getElementById('location').value='東京都渋谷区（フルリモート可）';
+document.getElementById('salary').value='600万〜900万円';
+document.getElementById('applyMethod').value='採用ページよりご応募ください';
+state.req=['TypeScript 2年以上','React / Next.js の実務経験', 'Gitを用いたチーム開発経験'];
+state.wel=['GraphQL / REST API 設計経験','パフォーマンス最適化の知識','OSSへの貢献経験'];
+state.ben=['フルフレックス制','週3〜5リモート勤務','書籍購入支援（月3万円）','各種社会保険完備'];
+renderList('req'); renderList('wel'); renderList('ben');
+updatePreview(); renderJobHistory();
+</script>
+</body>
+</html>
